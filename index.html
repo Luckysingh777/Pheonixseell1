@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PHEONIX ULTRA | Premium Prediction</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<style>
+:root {
+  --primary: #007bff;
+  --primary-dark: #0056b3;
+  --accent: #00aaff;
+  --success: #28a745;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --jackpot: #9b59b6;
+  --text-primary: #0a0a0a;
+  --text-secondary: #5a5a5a;
+  --bg-primary: #ffffff;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --border-radius: 16px;
+  --box-shadow: 0 8px 32px rgba(0, 123, 255, 0.1);
+}
+[data-theme="dark"] {
+  --primary: #a29bfe;
+  --primary-dark: #6c5ce7;
+  --accent: #ff7675;
+  --text-primary: #f5f6fa;
+  --text-secondary: #b2bec3;
+  --bg-primary: #0f0f1a;
+  --card-bg: #16213e;
+  --box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+body {
+  font-family: 'El Messiri', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: all 0.3s ease;
+}
+#particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.header { display: flex; justify-content: space-between; align-items: center; }
+.logo-text { font-size: 26px; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.theme-toggle { background: var(--card-bg); border: none; padding: 10px 18px; border-radius: 50px; cursor: pointer; box-shadow: var(--box-shadow); color: var(--text-primary); }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 20px; }
+.card { background: var(--card-bg); border-radius: var(--border-radius); padding: 25px; box-shadow: var(--box-shadow); }
+.prediction-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+.stat-value { font-size: 32px; font-weight: 700; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-bg); display: flex; justify-content: center; padding: 15px 0; }
+.nav-tabs { display: flex; background: var(--card-bg); border-radius: 50px; padding: 8px; }
+.nav-tab { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-weight: 700; border-radius: 50px; color: var(--text-secondary); }
+.nav-tab.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; }
+.tab-content { display: none; padding-bottom: 100px; }
+.tab-content.active { display: block; }
+
+/* History styling */
+.history-item { background: var(--card-bg); padding: 15px; margin-bottom: 10px; border-radius: var(--border-radius); box-shadow: var(--box-shadow); display: flex; justify-content: space-between; align-items: center; transition: background-color 0.3s ease; }
+
+/* Full row glow animations */
+.history-win { background-color: rgba(40, 167, 69, 0.15); animation: glowGreen 2s infinite; }
+.history-loss { background-color: rgba(220, 53, 69, 0.15); animation: glowRed 2s infinite; }
+.history-jackpot { background-color: rgba(155, 89, 182, 0.15); animation: glowPurple 2s infinite; }
+.history-skip { background-color: rgba(255, 193, 7, 0.15); animation: glowYellow 2s infinite; }
+
+/* Glow animations */
+@keyframes glowGreen { 0% { box-shadow: 0 0 5px var(--success);} 50% { box-shadow: 0 0 15px var(--success);} 100% { box-shadow: 0 0 5px var(--success);} }
+@keyframes glowRed { 0% { box-shadow: 0 0 5px var(--danger);} 50% { box-shadow: 0 0 15px var(--danger);} 100% { box-shadow: 0 0 5px var(--danger);} }
+@keyframes glowPurple { 0% { box-shadow: 0 0 5px var(--jackpot);} 50% { box-shadow: 0 0 15px var(--jackpot);} 100% { box-shadow: 0 0 5px var(--jackpot);} }
+@keyframes glowYellow { 0% { box-shadow: 0 0 5px var(--warning);} 50% { box-shadow: 0 0 15px var(--warning);} 100% { box-shadow: 0 0 5px var(--warning);} }
+
+/* Icons */
+.status-icon { font-size: 18px; }
+.trophy-animation { color: var(--success); }
+.skull-animation { color: var(--danger); }
+.jackpot-animation { color: var(--jackpot); }
+.skip-animation { color: var(--warning); }
+</style>
+</head>
+<body>
+<div id="particles-js"></div>
+<div class="container">
+  <div class="header">
+    <div class="logo"><i class="fas fa-robot"></i> <span class="logo-text">PHEONIX ULTRA</span></div>
+    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> Dark Mode</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="tab-content active" id="dashboardTab">
+    <div class="dashboard-grid">
+      <div class="card prediction-card">
+        <div class="card-title">Current Prediction</div>
+        <div id="periodDisplay">-</div>
+        <div id="predictionDisplay">-</div>
+        <div id="luckyNumberDisplay">-</div>
+      </div>
+      <div class="card"><div class="card-title">Win Rate</div><div class="stat-value" id="accuracy">0%</div></div>
+      <div class="card"><div class="card-title">Wins</div><div class="stat-value" id="wins">0</div></div>
+      <div class="card"><div class="card-title">Losses</div><div class="stat-value" id="losses">0</div></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="tab-content" id="historyTab">
+    <div id="historyContainer"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-tab="dashboard"><i class="fas fa-home"></i> Dashboard</div>
+    <div class="nav-tab" data-tab="history"><i class="fas fa-history"></i> History</div>
+  </div>
+</div>
+
+<script>
+// Particles
+particlesJS("particles-js",{particles:{number:{value:80,density:{enable:true,value_area:800}},color:{value:"#6c5ce7"},shape:{type:"circle"},opacity:{value:0.5},size:{value:3,random:true},line_linked:{enable:true,distance:150,color:"#6c5ce7",opacity:0.4,width:1},move:{enable:true,speed:2}},retina_detect:true});
+
+// Theme Toggle
+const themeToggle=document.getElementById('themeToggle');let isDark=false;
+themeToggle.addEventListener('click',()=>{
+  isDark=!isDark;
+  document.body.setAttribute('data-theme',isDark?'dark':'light');
+  themeToggle.innerHTML=isDark?'<i class="fas fa-sun"></i> Light Mode':'<i class="fas fa-moon"></i> Dark Mode';
+});
+
+// Tabs
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab+'Tab').classList.add('active');
+  });
+});
+
+// Prediction Engine
+const API_URL="https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts";
+let lastCheckedPeriod=null;
+const historyData=[];
+
+function getSize(num){return parseInt(num)<=4?'SMALL':'BIG';}
+
+function updateHistory(){
+  document.getElementById("historyContainer").innerHTML=historyData.map(item=>{
+    let icon="",rowClass="";
+    if(item.resultStatus==="LUCKY_WIN"){icon='<i class="fas fa-check jackpot-animation status-icon"></i>';rowClass="history-jackpot";}
+    else if(item.resultStatus==="WIN"){icon='<i class="fas fa-trophy trophy-animation status-icon"></i>';rowClass="history-win";}
+    else if(item.resultStatus==="LOSS"){icon='<i class="fas fa-skull skull-animation status-icon"></i>';rowClass="history-loss";}
+    else{icon='<i class="fas fa-hourglass-half status-icon"></i>';rowClass="";}
+    return `<div class="history-item ${rowClass}"><div>P-${item.period.slice(-4)}</div><div>${item.prediction}</div><div>${item.actual!=="-"?`${item.actual} (${item.number})`:"Pending"}</div><div>${icon}</div></div>`;
+  }).join("");
+}
+
+function updateStats(){
+  const wins=historyData.filter(i=>i.resultStatus==="WIN"||i.resultStatus==="LUCKY_WIN").length;
+  const losses=historyData.filter(i=>i.resultStatus==="LOSS").length;
+  const total=wins+losses;
+  const accuracy=total>0?((wins/total)*100).toFixed(2):0;
+  document.getElementById("wins").textContent=wins;
+  document.getElementById("losses").textContent=losses;
+  document.getElementById("accuracy").textContent=`${accuracy}%`;
+}
+
+async function fetchAndPredict(){
+  try{
+    const res=await fetch(API_URL+Date.now());
+    const data=await res.json();
+    const list=data?.data?.list;
+    if(!list||!list.length)return scheduleNext();
+
+    const currentPeriod=list[0].issueNumber;
+    const currentNumber=list[0].number;
+
+    if(currentPeriod!==lastCheckedPeriod){
+      // Update previous pending
+      const pendingIndex=historyData.findIndex(item=>item.period===currentPeriod&&item.resultStatus==="PENDING");
+      if(pendingIndex!==-1){
+        const actual=getSize(currentNumber);
+        let status=actual===historyData[pendingIndex].prediction?'WIN':'LOSS';
+        if(parseInt(currentNumber)===historyData[pendingIndex].lucky)status='LUCKY_WIN';
+        historyData[pendingIndex]={...historyData[pendingIndex],actual,number:currentNumber,resultStatus:status};
+        updateHistory();updateStats();
+      }
+
+      // Use last 30 results
+      const recent=list.slice(0,30);
+      let bigg=0,small=0;
+      recent.forEach(r=>{if(getSize(r.number)==='BIG')bigg++;else small++;});
+
+      const nextPeriod=(BigInt(currentPeriod)+1n).toString();
+
+      // NEW LOGIC: Predict lowest chance side
+      let prediction;
+      if(bigg>small){prediction="SMALL";}
+      else if(small>bigg){prediction="BIG";}
+      else{prediction=Math.random()>0.5?"BIG":"SMALL";}
+
+      const lucky=prediction==="BIG"
+        ? [5,6,7,8,9][Math.floor(Math.random()*5)]
+        : [0,1,2,3,4][Math.floor(Math.random()*5)];
+
+      historyData.unshift({period:nextPeriod,prediction,lucky,actual:"-",number:"-",resultStatus:"PENDING"});
+
+      document.getElementById("predictionDisplay").textContent=prediction;
+      document.getElementById("luckyNumberDisplay").textContent=lucky;
+      document.getElementById("periodDisplay").textContent=nextPeriod.slice(-4);
+
+      lastCheckedPeriod=currentPeriod;
+      updateHistory();
+    }
+  }catch(err){console.error("Error:",err);}
+  scheduleNext();
+}
+
+function scheduleNext(){setTimeout(fetchAndPredict,1000);}
+fetchAndPredict();
+</script>
+</body>
+</html>
